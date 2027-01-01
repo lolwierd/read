@@ -2,7 +2,7 @@
 // POST is a self-contained request/response. Implements initialize, tools/list,
 // tools/call, ping, and acks notifications. Lifted from cut's proven handler.
 
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { z } from "zod";
 import { TOOLS, TOOLS_BY_NAME, type ToolCtx } from "./tools.js";
 
 const PROTOCOL_VERSION = "2025-06-18";
@@ -10,10 +10,11 @@ const SERVER_INFO = { name: "read-mcp", version: "0.1.0" };
 
 // Strip the top-level `$schema` key: OpenAI/ChatGPT's tool-schema validator rejects
 // unknown top-level keywords, which silently drops every tool.
-function toInputSchema(schema: Parameters<typeof zodToJsonSchema>[0]): Record<string, unknown> {
-  const js = zodToJsonSchema(schema, { target: "jsonSchema7", $refStrategy: "none" }) as Record<string, unknown>;
+function toInputSchema(schema: z.ZodType): Record<string, unknown> {
+  const js = z.toJSONSchema(schema, { target: "draft-07", io: "input" });
   delete js["$schema"];
   if (js["type"] === undefined) js["type"] = "object";
+  if (js["type"] === "object") js["additionalProperties"] = false;
   return js;
 }
 const TOOL_LIST = TOOLS.map((t) => ({

@@ -4,6 +4,7 @@
 
   let { data }: { data: PageData } = $props();
   const v = $derived(data.view);
+  const now = $derived(v?.now);
 
   // Resolve real cover art from Open Library (by ISBN, else title+author), keeping the
   // coloured clothbound spine as a graceful fallback — same approach as the mockup.
@@ -126,8 +127,7 @@
     </div>
   </header>
 
-  {#if v && v.now}
-    {@const now = v.now}
+  {#if v && now}
     <section class="lead rv">
       <div
         class="cover"
