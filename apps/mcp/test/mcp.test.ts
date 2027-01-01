@@ -192,6 +192,17 @@ describe("MCP protocol", () => {
     expect(names).toEqual(
       expect.arrayContaining(["now_reading", "list_books", "get_book", "search_highlights", "reading_stats", "search", "fetch"]),
     );
+    const { inputSchema } = out.result.tools.find((t: { name: string }) => t.name === "search_highlights");
+    expect(inputSchema).toMatchObject({
+      type: "object",
+      additionalProperties: false,
+      required: ["query"],
+      properties: {
+        query: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
+      },
+    });
+    expect(inputSchema).not.toHaveProperty("$schema");
   });
   it("rejects an unknown tool and bad args", async () => {
     expect((await rpc("tools/call", { name: "nope" })).error.code).toBe(-32602);

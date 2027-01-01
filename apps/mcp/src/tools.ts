@@ -81,7 +81,7 @@ export const TOOLS: ToolDef[] = [
   tool(
     "search_highlights",
     "Full-text search across all saved highlights and notes. Returns matching passages with their book and chapter.",
-    z.object({ query: z.string().min(1), limit: z.number().int().positive().max(100).default(20) }),
+    z.object({ query: z.string().min(1), limit: z.number().int().min(1).max(100).default(20) }),
     async (ctx, input) => {
       const { books } = await db.getViewData(ctx.db);
       const byMd5 = new Map(books.map((b) => [b.md5, b]));

@@ -1,9 +1,10 @@
 import { error } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 import type { RequestHandler } from "./$types";
 
 // Serve an embedded book cover stored as a BLOB in D1 (uploaded by the plugin via read-mcp).
-export const GET: RequestHandler = async ({ params, platform, setHeaders }) => {
-  const db = platform?.env?.DB;
+export const GET: RequestHandler = async ({ params, setHeaders }) => {
+  const db = env.DB;
   if (!db) throw error(503, "cover store unavailable");
   if (!/^[a-f0-9]{6,64}$/i.test(params.md5)) throw error(400, "bad md5");
   const row = await db
